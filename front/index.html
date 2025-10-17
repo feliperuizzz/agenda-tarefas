@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Agenda de Tarefas</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <style></style>
+  <body>
+    <main class="app">
+      <section class="card">
+        <h1>Agenda de Tarefas</h1>
+        <p>Adicione, conclua, edite e remova tarefas.</p>
+        <div class="linha">
+          <div class="campoTarefa">
+            <input id="entrada" type="text" placeholder="Digite sua tarefa" />
+          </div>
+          <select id="seletorDePrioridade">
+            <option value="Normal">Normal</option>
+            <option value="Importante">Importante</option>
+            <option value="Prioridade">Prioridade</option>
+          </select>
+          <button id="botaoAddTarefa" class="botao botaoAdicionar">
+            Adicionar
+          </button>
+        </div>
+
+        <div class="barraDeFerramentas">
+          <div class="filtros">
+            <button id="botaoFiltroTodos" class="filtrosBotao">Todas</button>
+            <button id="botaoFiltroPendentes" class="filtrosBotao">
+              Pendentes
+            </button>
+            <button id="botaoFiltroConcluidas" class="filtrosBotao">
+              Concluidas
+            </button>
+          </div>
+          <div style="padding: 0px 0px">
+            <p id="contadorTarefas" style="padding: 0px 0px" class="contador">
+              Total: 0 | Pendentes: 0 | Concluídas: 0
+            </p>
+          </div>
+        </div>
+
+        <div class="cardLista">
+          <ul
+            id="lista"
+            style="padding: 0px; margin: 0px 0px"
+            class="lista-tarefas"
+          ></ul>
+        </div>
+        <div class="linha">
+          <button
+            id="botaoMarcarTodasConcluidas"
+            class="botaoMarcarTodasConcluidas"
+          >
+            Marcar todas como concluídas
+          </button>
+          <button
+            id="botaoExcluirTarefasConcluidas"
+            class="botao botaoExcluirConcluidas"
+          >
+            Excluir concluídas
+          </button>
+        </div>
+
+        <div id="cardConfirmacoaExlusao" class="cardExcluir">
+          <div class="cardExcluirConteudo">
+            <p>Tem certeza que deseja excluir TODAS as tarefas concluídas?</p>
+            <div class="cardExcluirBotoes">
+              <button id="botaoCancelarExclusao" class="botao botaoCancelar">
+                Cancelar
+              </button>
+              <button id="botaoConfirmarExclusao" class="botao botaoConfirmar">
+                Sim, Excluir
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <script>
+          const entradaTarefa = document.getElementById("entrada");
+          const botaoAdicionar = document.getElementById("botaoAddTarefa");
+          const listaTarefa = document.getElementById("lista");
+          const botaoExcluirTarefasConcluidas = document.getElementById(
+            "botaoExcluirTarefasConcluidas"
+          );
+          const botaoMarcarTodasConcluidas = document.getElementById(
+            "botaoMarcarTodasConcluidas"
+          );
+          const botaoFiltroTodos = document.getElementById("botaoFiltroTodos");
+          let filtroAtual = "todos";
+          const botaoFiltroPendentes = document.getElementById(
+            "botaoFiltroPendentes"
+          );
+          const botaoFiltroConcluidas = document.getElementById(
+            "botaoFiltroConcluidas"
+          );
+
+          const cardConfirmacoaExlusao = document.getElementById(
+            "cardConfirmacoaExlusao"
+          );
+          const botaoCancelarExclusao = document.getElementById(
+            "botaoCancelarExclusao"
+          );
+          const botaoConfirmarExclusao = document.getElementById(
+            "botaoConfirmarExclusao"
+          );
+
+          const API_URL = "http://localhost:8080/api/tarefas";
+
+          async function AdicionarTarefa() {
+            const texto = entradaTarefa.vaule.trim();
+            if (texto === "") return;
+
+            const prioridade = document.getElementById(
+              "seletorDePrioridade"
+            ).value;
+
+            const novaTarefa = {
+              descricao: texto,
+              concluida: false,
+              prioridade: prioridade,
+              dataCriacao: new Date().toISOString(),
+            };
+
+            try {
+              const resposta = await fetch(API_URL, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify(novaTarefa),
+              });
+
+              if (!resposta.ok)
+                throw new Error(`Erro ao adicionar tarefa: ${resposta.status}`);
+
+              const tarefaSalva = await resposta.json();
+
+              entradaTarefa.value = "";
+              entradaTarefa.focus();
+              await buscarTarefas();
+            } catch (erro) {
+              console.error("Erro ao adicionar tarefa na API:", erro);
+              alert("Falha ao salvar a nova tarefa.");
+            }
+          }
+
+          async function buscarTarefas() {
+            try {
+              const resposta = await fetch(API_URL);
+
+              if (!resposta.ok) {
+                throw new Error(`Erro HTTP: ${resposta.status}`);
+              }
+
+              const tarefas = await resposta.json();
+
+              listaTarefa.innerHTML = "";
+              tarefas.forEach((tarefa) => {
+                criarTarefa(
+                  tarefa.descricao,
+                  tarefa.concluida,
+                  tarefa.prioridade,
+                  tarefa.dataCriacao,
+                  tarefa.id
+                );
+              });
+
+              atualizarContador();
+            } catch (erro) {
+              console.error("Erro ao carregar tarefas da API:", erro);
+              alert(
+                "Não foi possível carregar as tarefas, verifique se o Back-end está rodando."
+              );
+            }
+          }
+
+          //--------------------------------------------------------------------------------------------------------
+          function criarTarefa(
+            texto,
+            concluida = false,
+            prioridade,
+            dataCriacaoOriginal,
+            id
+          ) {
+            const itemTarefa = document.createElement("li");
+
+            if (id) {
+              itemTarefa.setAttribute("data-id", id);
+            }
+
+            const datahoraOriginal = dataCriacaoOriginal || Date.now();
+            const dataCriacao = new Date(Number(datahoraOriginal));
+            itemTarefa.setAttribute("data-criacao", datahoraOriginal);
+            itemTarefa.classList.add("itemTarefa");
+
+            itemTarefa.setAttribute("data-prioridade", prioridade);
+            itemTarefa.classList.add("itemTarefa");
+
+            const caixaSelecao = document.createElement("input");
+            caixaSelecao.type = "checkbox";
+
+            const textoSpan = document.createElement("span");
+            textoSpan.className = "tarefaTexto";
+            textoSpan.textContent = texto;
+
+            const dataSpan = document.createElement("span");
+            dataSpan.className = "dataCriacao";
+            const dataTarefa = dataCriacao.toLocaleDateString("pt-BR", {
+              day: "2-digit",
+              month: "2-digit",
+            });
+            const horaTarefa = dataCriacao.toLocaleTimeString("pt-BR", {
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+            dataSpan.textContent = `Criada ${dataTarefa}, ${horaTarefa} |`;
+
+            const prioridadeSpan = document.createElement("span");
+            prioridadeSpan.className = "prioridadeTexto";
+            prioridadeSpan.classList.add(`prioridade${prioridade}`);
+            prioridadeSpan.textContent = `${prioridade}`;
+
+            const caracteristicasTarefa = document.createElement("div");
+            caracteristicasTarefa.className = "caracteristicasTarefa";
+            caracteristicasTarefa.appendChild(dataSpan);
+            caracteristicasTarefa.appendChild(prioridadeSpan);
+
+            const botaoExcluir = document.createElement("button");
+            botaoExcluir.type = "button";
+            botaoExcluir.textContent = "Excluir";
+            botaoExcluir.className = "botaoExcluir";
+
+            if (concluida) {
+              itemTarefa.classList.add("concluida");
+              caixaSelecao.checked = true;
+            }
+
+            caixaSelecao.addEventListener("change", function () {
+              if (caixaSelecao.checked) {
+                itemTarefa.classList.add("concluida");
+              } else {
+                itemTarefa.classList.remove("concluida");
+              }
+              salvarTarefas();
+              atualizarContador();
+              atualizarFiltros(filtroAtual);
+            });
+
+            botaoExcluir.addEventListener("click", function () {
+              itemTarefa.remove();
+              salvarTarefas();
+              atualizarContador();
+              atualizarFiltros(filtroAtual);
+            });
+
+            const containerTarefa = document.createElement("div");
+            containerTarefa.appendChild(textoSpan);
+            containerTarefa.appendChild(caracteristicasTarefa);
+
+            itemTarefa.appendChild(caixaSelecao);
+            itemTarefa.appendChild(containerTarefa);
+            itemTarefa.appendChild(botaoExcluir);
+
+            textoSpan.addEventListener("dblclick", () =>
+              edicaoTarefa(
+                itemTarefa,
+                containerTarefa,
+                textoSpan,
+                prioridadeSpan
+              )
+            );
+            inserirTarefaOrdenada(itemTarefa);
+            salvarTarefas();
+            atualizarContador();
+          } //--------------------------------------------------------------------------------------------------------
+
+          function edicaoTarefa(
+            itemTarefa,
+            containerTextoPrioridade,
+            textoSpan,
+            prioridadeSpan
+          ) {
+            const textoAntigo = textoSpan.textContent;
+            const prioridadeAntiga = itemTarefa.getAttribute("data-prioridade");
+
+            if (itemTarefa.querySelector(".containerEdicao")) {
+              return;
+            }
+
+            const containerEdicao = document.createElement("div");
+            containerEdicao.className = "containerEdicao";
+
+            const inputTexto = document.createElement("input");
+            inputTexto.type = "text";
+            inputTexto.value = textoAntigo;
+            inputTexto.className = "editarTarefa";
+            containerEdicao.appendChild(inputTexto);
+
+            const seletorDePrioridade = document
+              .getElementById("seletorDePrioridade")
+              .cloneNode(true);
+            seletorDePrioridade.value = prioridadeAntiga;
+            seletorDePrioridade.style.marginLeft = "10px";
+            containerEdicao.appendChild(seletorDePrioridade);
+
+            itemTarefa.replaceChild(containerEdicao, containerTextoPrioridade);
+
+            inputTexto.focus();
+
+            const salvarEdicao = () => {
+              const textoNovo = inputTexto.value.trim();
+              const prioridadeNova = seletorDePrioridade.value;
+
+              if (textoNovo) {
+                textoSpan.textContent = textoNovo;
+                itemTarefa.setAttribute("data-prioridade", prioridadeNova);
+                prioridadeSpan.classList.remove(
+                  "prioridadeNormal",
+                  "prioridadeImportante",
+                  "prioridadePrioridade"
+                );
+                prioridadeSpan.classList.add(`prioridade${prioridadeNova}`);
+                prioridadeSpan.textContent = `${prioridadeNova}`;
+
+                textoSpan.addEventListener("dblclick", () =>
+                  edicaoTarefa(itemTarefa, textoSpan, prioridadeSpan)
+                );
+
+                itemTarefa.replaceChild(
+                  containerTextoPrioridade,
+                  containerEdicao
+                );
+
+                listaTarefa.removeChild(itemTarefa);
+                inserirTarefaOrdenada(itemTarefa);
+                salvarTarefas();
+                atualizarContador();
+                atualizarFiltros(filtroAtual);
+              } else {
+                itemTarefa.replaceChild(
+                  containerTextoPrioridade,
+                  containerEdicao
+                );
+              }
+            };
+
+            //----- SALVAR EDICAO
+
+            inputTexto.addEventListener("keydown", function (evento) {
+              if (evento.key === "Enter") {
+                salvarEdicao();
+              }
+            });
+
+            inputTexto.addEventListener("focusout", function (evento) {
+              if (!containerEdicao.contains(evento.relatedTarget)) {
+                salvarEdicao();
+              }
+            });
+            seletorDePrioridade.addEventListener("focusout", function (evento) {
+              if (!containerEdicao.contains(evento.relatedTarget)) {
+                salvarEdicao();
+              }
+            });
+          }
+
+          botaoExcluirTarefasConcluidas.addEventListener("click", function () {
+            cardConfirmacoaExlusao.style.display = "flex";
+          });
+
+          botaoConfirmarExclusao.addEventListener("click", function () {
+            cardConfirmacoaExlusao.style.display = "none";
+            const concluidas = document.querySelectorAll(".concluida");
+            concluidas.forEach((item) => item.remove());
+            salvarTarefas();
+            atualizarContador();
+            atualizarFiltros(filtroAtual);
+          });
+
+          botaoCancelarExclusao.addEventListener("click", function () {
+            cardConfirmacoaExlusao.style.display = "none";
+          });
+
+          botaoMarcarTodasConcluidas.addEventListener("click", function () {
+            const todastarefas = listaTarefa.querySelectorAll("li");
+            todastarefas.forEach((item) => {
+              const checkbox = item.querySelector("input[type='checkbox']");
+              if (!checkbox.checked) {
+                checkbox.checked = true;
+                item.classList.add("concluida");
+              }
+            });
+            salvarTarefas();
+            atualizarContador();
+            atualizarFiltros(filtroAtual);
+          });
+
+          function atualizarContador() {
+            const total = listaTarefa.querySelectorAll("li").length;
+            const concluidas =
+              listaTarefa.querySelectorAll("li.concluida").length;
+            const pendentes = total - concluidas;
+
+            document.getElementById(
+              "contadorTarefas"
+            ).textContent = `Total: ${total} | Pendentes: ${pendentes} | Concluídas: ${concluidas}`;
+          }
+
+          function atualizarFiltros(filtro) {
+            filtroAtual = filtro;
+            const itens = listaTarefa.querySelectorAll("li");
+            itens.forEach((item) => {
+              const estaConcluida = item.classList.contains("concluida");
+              if (filtro === "todos") {
+                item.style.display = "";
+              } else if (filtro === "pendentes") {
+                item.style.display = estaConcluida ? "none" : "";
+              } else if (filtro === "concluidas") {
+                item.style.display = estaConcluida ? "" : "none";
+              }
+            });
+          }
+          botaoFiltroConcluidas.addEventListener("click", function () {
+            atualizarFiltros("concluidas");
+            document.querySelector(".active")?.classList.remove("active");
+            this.classList.add("active");
+          });
+          botaoFiltroTodos.addEventListener("click", function () {
+            atualizarFiltros("todos");
+            document.querySelector(".active")?.classList.remove("active");
+            this.classList.add("active");
+          });
+          botaoFiltroPendentes.addEventListener("click", function () {
+            atualizarFiltros("pendentes");
+            document.querySelector(".active")?.classList.remove("active");
+            this.classList.add("active");
+          });
+
+          function inserirTarefaOrdenada(novatarefa) {
+            const todasTarefas = Array.from(listaTarefa.children);
+            let inserida = false;
+
+            const ordem = { Prioridade: 3, Importante: 2, Normal: 1 };
+            const prioridadeNova = novatarefa.getAttribute("data-prioridade");
+
+            for (let tarefasExistentes of todasTarefas) {
+              const prioridadeExistente =
+                tarefasExistentes.getAttribute("data-prioridade");
+              if (ordem[prioridadeNova] > ordem[prioridadeExistente]) {
+                listaTarefa.insertBefore(novatarefa, tarefasExistentes);
+                inserida = true;
+                break;
+              }
+            }
+            if (!inserida) {
+              listaTarefa.appendChild(novatarefa);
+            }
+          }
+
+          function AdicionarTarefa() {
+            const texto = entradaTarefa.value.trim();
+            if (texto === "") return;
+            const prioridade = document.getElementById(
+              "seletorDePrioridade"
+            ).value;
+
+            const tarefasExistentes =
+              listaTarefa.querySelectorAll("span.tarefaTexto");
+            for (let tarefa of tarefasExistentes) {
+              if (tarefa.textContent.toLowerCase() === texto.toLowerCase()) {
+                alert("Essa tarefa já existe!");
+                return;
+              }
+            }
+
+            criarTarefa(texto, false, prioridade, undefined);
+            atualizarContador();
+            salvarTarefas();
+
+            entradaTarefa.value = "";
+            entradaTarefa.focus();
+          }
+
+          botaoAdicionar.addEventListener("click", AdicionarTarefa);
+          entradaTarefa.addEventListener("keydown", function (evento) {
+            if (evento.key === "Enter") {
+              AdicionarTarefa();
+            }
+          });
+          buscarTarefas();
+          entradaTarefa.focus();
+        </script>
+      </section>
+    </main>
+  </body>
+</html>

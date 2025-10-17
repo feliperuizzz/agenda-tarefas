@@ -1,0 +1,466 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #111827;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Arial; 
+  background: linear-gradient(180deg, #0f172a, #020617 65%); 
+  color: #ffffff;
+  background-attachment: fixed;
+  padding: 24px;
+  background-attachment: fixed;
+}
+
+.app {
+  width: 100%;
+  max-width: 900px;
+}
+.card {
+  width: 100%;
+  max-width: 900px; 
+  height:  550px;
+  background: linear-gradient(180deg, #ffffff0a, #ffffff05);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  align-items: center;
+}
+
+.card h1 {
+  margin-top: 28px; 
+  margin-bottom: 4px; 
+  font-size: 28px;
+  font-weight: 800;
+  text-align: left; 
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+.card p {
+  margin: 0;
+  color: #9aa6b2;
+  font-size: 12px;
+  text-align: left;
+  width: 100%;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+.cardLista {
+  height: 250px;
+  overflow: auto;
+}
+
+.cardLista::-webkit-scrollbar {
+    width: 6px;
+}
+.cardLista::-webkit-scrollbar-thumb {
+    background: #4983ff; 
+    border-radius: 3px;
+}
+
+/*--------------------- ADICIONAR ---------------------*/
+
+.linha {
+  display: flex;
+  gap: 10px;
+  padding: 18px 16px;
+  width: 100%;
+}
+
+.campoTarefa {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+  background: #0b1220;
+  border: 1px solid #ffffff14;
+  padding: 10px 12px;
+  border-radius: 12px;
+  align-items: center;
+}
+
+.campoTarefa input[type="text"] {
+  flex: 1;
+  outline: none;
+  color: #e5e7eb;
+  font-size: 16px;
+  background-color: transparent;
+  border: none;
+}
+
+.campoTarefa input::placeholder {
+  color: #8aa0b3;
+}
+
+#seletorDePrioridade {
+  width: 120px;
+  background-color: #0b1220;
+  color: #e5e7eb;
+  border: 1px solid #ffffff14;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-weight: 700;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url('data:image/svg+xml;utf8,<svg fill="%23ffffff" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+  background-repeat: no-repeat;
+  background-position: right 16px top 50%;
+  background-size: 16px;
+}
+
+#seletorDePrioridade option{
+  background-color: hsl(220, 49%, 8%);
+  color: #e5e7eb;
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+#seletorDePrioridade :focus{
+  outline: none;
+  border-color: 4983ff;
+  box-shadow: 0 0 0 2px #4983ff80;
+}
+
+.botao {
+  border: 1px solid #ffffff14;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.botaoAdicionar {
+  background-color: #4983ff;
+  color: #0b1220;
+}
+
+.botaoAdicionar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/*--------------------- BARRA DE FERRAMENTAS ---------------------*/
+
+.barraDeFerramentas {
+  display: flex;
+  justify-content: space-between; 
+  align-items: center;
+  padding: 0 16px 16px;
+  gap: 10px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.filtros {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filtrosBotao {
+  padding: 8px 12px;
+  border-radius:  12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.filtrosBotao.active {
+  background: #22d3ee26;
+  border-color: #4983ff;
+  color: #4983ff;
+}
+
+.contador {
+  color: #9aa6b2;
+  font-size: 12px;
+
+}
+
+/*--------------------- LISTA ---------------------*/
+
+.lista {
+  list-style: none;
+  padding: 0px 0px 0px 0px;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tarefaTexto {
+  display: flex;
+  align-items: center;
+    line-height: 1.3;
+    cursor: grab;
+    padding: 0px; 
+    white-space: nowrap; 
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    user-select: none;
+}
+
+.tarefaTexto::-webkit-scrollbar {
+    display: none;
+}
+
+.itemTarefa {
+  display: grid;
+  width: 100%;
+  align-items: center;
+  grid-template-columns: auto 1fr auto;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  box-sizing: border-box;
+}
+
+.itemTarefa > div {
+  grid-column: 2;
+  align-self: flex-start;
+  min-width: 0;
+}
+
+.itemTarefa:first-child {
+  border-top: 0;
+}
+
+.itemTarefa input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;    
+  padding: 0px;
+}
+
+.itemTarefa .botaoExcluir {
+  margin-left: auto;     
+}
+
+
+
+.prioridadeTexto, .dataCriacao {
+  font-size: 12px; 
+    color: #9aa6b2;
+    text-transform: capitalize;
+}
+
+.prioridadeTexto {
+    margin-left:4px; 
+    color: #9aa6b2;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: bold;
+}
+
+.prioridadeTexto::before {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.prioridadePrioridade {
+  color: #ff0000;
+}
+.prioridadePrioridade:before {
+  background-color: #ff0000;
+}
+
+.prioridadeImportante {
+  color: #ff6600;
+}
+.prioridadeImportante:before {
+  background-color: #ff6600;
+}
+
+.prioridadeNormal {
+  color: #eeff00;
+}
+.prioridadeNormal:before {
+  background-color: #eeff00;
+}
+
+.concluida .prioridadeTexto {
+  color: #9aa6b2;
+}
+
+.concluida .prioridadeTexto::before {
+  background-color: #9aa6b2;
+}
+
+.caracteristicasTarefa {
+  width: 100%;
+  display: flex;
+  gap: 10;
+  padding: 0px;
+  margin-top: 2px;
+  font-size: 12px;
+  
+}
+
+.concluida .tarefaTexto {
+  color: #9aa6b2;
+  text-decoration: line-through;
+}
+
+.botaoExcluir {
+  background: transparent;
+  text-align: right;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text, #e5e7eb); 
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.botaoExcluir:hover {
+  background-color: rgba(255, 255, 255, 0.05); 
+}
+
+/*--------------------- EDITAR TAREFA ---------------------*/
+
+.containerEdicao {
+  display: flex;
+  gap: 6px;
+  flex-grow: 1;
+  align-items: center;
+  width: 100%;
+}
+
+.editarTarefa {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  background: #0b1220;
+  border: 1px solid #ffffff14;
+  border-radius: 12px;
+  font-size: 14px;
+  color: #e5e7eb;
+  outline: none;
+  height: 42px;
+}
+
+.editarTarefa:focus {
+    border-color: #e5e7eb;
+}
+
+/*--------------------- BOTOES FINAIS ---------------------*/
+
+.botaoMarcarTodasConcluidas {
+  background: transparent;
+  text-align: right;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #e5e7eb; 
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+} 
+.botaoMarcarTodasConcluidas:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.botaoExcluirConcluidas {
+    background: transparent;
+    color: #ff4444;
+    border: 1px solid #ff4444;
+    transition: background-color 0.2s ease;
+}
+.botaoExcluirConcluidas:hover {
+   background-color: #ff44447e; 
+    color: #0B1226;
+}
+
+.botaoExcluir {
+  background: transparent;
+  text-align: right;
+  border: 1px solid #ffffff14;
+  color: #e5e7eb;
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s ease; 
+}
+
+/*--------------------- CARD CONFIRMAR EXCLUSAO ---------------------*/
+
+.cardExcluir {
+  display: none; 
+    position: fixed; 
+    z-index: 1000; 
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+     background-color: rgba(15,23,42,0.75);
+    justify-content: center;
+    align-items: center;
+}
+
+.cardExcluirConteudo {
+  background: #0B1226;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    width: 90%;
+    max-width: 400px; 
+    text-align: center;
+    align-items: center;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+.cardExcluirConteudo p {
+  font-size: 16px;
+    color: #e5e7eb;
+    margin-bottom: 25px;
+    padding: 0;
+}
+
+.cardExcluirBotoes {
+  display: flex;
+  justify-content: space-around;
+  gap: 16px;
+}
+
+.botaoConfirmar {
+  background-color: #ff4444; 
+    color: #e5e7eb;
+    flex: 1;
+    transition: background-color 0.2s ease;
+}
+.botaoConfirmar:hover {
+  background-color: #d13838; 
+}
+
+.botaoCancelar {
+  color: #e5e7eb;
+  flex: 1;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.botaoCancelar:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
