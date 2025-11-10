@@ -2,6 +2,8 @@ package com.projetoAgendaTarefas.demo.model;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import org.hibernate.annotations.CreationTimestamp;
+import java.time.LocalDateTime;
 
 @Entity
 @Data
@@ -19,5 +21,7 @@ public class Tarefa {
 
     private  String prioridade;
 
-    private String DataCiacao;
+    @CreationTimestamp
+    @Column(name = "data_criacao", updatable = false)
+    private LocalDateTime dataCriacao;
 }
